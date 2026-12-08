@@ -1,0 +1,23 @@
+---
+import Layout from '@layouts/Layout.astro'
+import Link from '@components/Link.astro'
+import { SECTIONS } from '../lib/sections'
+---
+
+<Layout
+  noindex
+  title="Page not found | Kevin De Baerdemaeker"
+  description="This page doesn't exist, or it moved."
+>
+  <h1 class="text-4xl">Page not found</h1>
+  <p>This page doesn't exist, or it moved. Try one of these instead:</p>
+  <ul class="list-[square] list-inside">
+    {
+      SECTIONS.map((s) => (
+        <li>
+          <Link href={s.href}>{s.label}</Link>: {s.blurb}
+        </li>
+      ))
+    }
+  </ul>
+</Layout>

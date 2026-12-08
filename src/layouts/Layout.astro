@@ -28,9 +28,18 @@ type Props = {
   kind?: 'website' | 'article'
   modified?: Date
   bare?: boolean | undefined
+  noindex?: boolean
 }
 
-const { title, description, image, kind, modified, bare = false } = Astro.props
+const {
+  title,
+  description,
+  image,
+  kind,
+  modified,
+  bare = false,
+  noindex = false,
+} = Astro.props
 
 import { getImage } from 'astro:assets'
 import defaultImage from '../assets/pixel-art-kevin-db.png'
@@ -63,14 +72,20 @@ const feeds = section
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link href={canonicalUrl} rel="canonical" />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link href={canonicalUrl} rel="canonical" />
+      )
+    }
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content="" />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content={name} />
     {
