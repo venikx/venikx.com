@@ -2,7 +2,10 @@ import { defineCollection, reference, type SchemaContext } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 
+import { orgLoader } from './lib/astro-org'
 import { braindumpLoader } from './lib/braindump'
+import { orgOptions } from './lib/org-options'
+import { replaceOrgLinks } from './lib/plugins'
 
 const post = ({ image }: SchemaContext) =>
   z.object({
@@ -16,7 +19,11 @@ const orgDateToDate = (d: string): Date =>
   new Date(d.slice(1, -1).split(' ')[0] as string)
 
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.org', base: './src/content/blog' }),
+  loader: orgLoader({
+    ...orgOptions,
+    uniorgPlugins: [replaceOrgLinks],
+    base: './src/content/blog',
+  }),
   schema: (ctx) =>
     post(ctx).extend({
       draft: z.optional(

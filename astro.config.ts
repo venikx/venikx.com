@@ -5,8 +5,6 @@ import tailwindcss from '@tailwindcss/vite'
 import icon from 'astro-icon'
 
 import org from './src/lib/astro-org'
-import { orgOptions } from './src/lib/org-options'
-import { replaceOrgLinks } from './src/lib/plugins'
 import { braindump } from './src/lib/braindump'
 import { lastmod } from './src/lib/lastmod'
 
@@ -30,7 +28,7 @@ export default defineConfig({
         carbon: ['logo-github', 'logo-linkedin', 'email', 'rss'],
       },
     }),
-    org({ ...orgOptions, uniorgPlugins: [replaceOrgLinks] }),
+    org(),
     braindump(),
     modified.integration,
     sitemap({ serialize: modified.serialize }),

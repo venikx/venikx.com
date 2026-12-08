@@ -1,7 +1,9 @@
-import fs from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import type { AstroIntegration, ContentEntryType, HookParameters } from 'astro'
+import type { AstroIntegration, HookParameters } from 'astro'
+import type { Loader } from 'astro/loaders'
 import type { Root as AstRoot } from 'hast'
 import { visit } from 'unist-util-visit'
 import { VFile } from 'vfile'
@@ -24,10 +26,8 @@ export type Options = {
 }
 
 type SetupHookParams = HookParameters<'astro:config:setup'> & {
-  // NOTE: `addPageExtension` and `contentEntryType` are not a public APIs
-  // Add type defs here
+  // NOTE: `addPageExtension` is not a public API
   addPageExtension: (extension: string) => void
-  addContentEntryType: (contentEntryType: ContentEntryType) => void
 }
 
 export function createOrgProcessor(options: Options = {}) {
@@ -65,70 +65,70 @@ export function createOrgProcessor(options: Options = {}) {
   }
 }
 
-export default function org(options: Options = {}): AstroIntegration {
-  const processor = createOrgProcessor(options)
-
+export default function org(): AstroIntegration {
   return {
     name: 'astro-org',
     hooks: {
-      'astro:config:setup': async (params) => {
-        const { addContentEntryType, addPageExtension } =
-          params as SetupHookParams
-
+      'astro:config:setup': (params) => {
+        const { addPageExtension } = params as SetupHookParams
         addPageExtension('.org')
-        addContentEntryType({
-          extensions: ['.org'],
-          async getEntryInfo({ fileUrl, contents }) {
-            const f = new VFile({ path: fileUrl, value: contents })
-
-            await processor.toHast(f)
-            const frontmatter = f.data.astro!.frontmatter
-
-            return {
-              data: {
-                ...frontmatter,
-                metadata: f.data.astro,
-              },
-              body: contents,
-              // NOTE: Astro typing requires slug to be a string, however I'm
-              // pretty sure that mdx integration returns undefined if slug is
-              // not set in frontmatter.
-              slug: frontmatter?.slug as string,
-              rawData: contents,
-            }
-          },
-          async getRenderFunction() {
-            return async function renderToString(entry) {
-              const filePath = entry.filePath
-              const fileUrl = filePath ? pathToFileURL(filePath) : undefined
-
-              const f = new VFile({
-                path: fileUrl,
-                value: entry.body,
-              })
-              const { html, imagePaths } = await processor.toHtml(
-                await processor.toHast(f),
-                f
-              )
-
-              return {
-                html,
-                metadata: {
-                  imagePaths,
-                  headings: [],
-                  frontmatter: {},
-                },
-              }
-            }
-          },
-
-          contentModuleTypes: fs.readFileSync(
-            new URL('./content-module-types.d.ts', import.meta.url),
-            'utf-8'
-          ),
-          handlePropagation: true,
-        })
       },
+    },
+  }
+}
+
+// Ids match Astro's glob loader: `foo/index.org` is `foo`, `foo/bar.org` is
+// `foo/bar`.
+export function orgLoader({
+  base,
+  ...options
+}: Options & { base: string }): Loader {
+  const processor = createOrgProcessor(options)
+
+  return {
+    name: 'org',
+    async load({ store, parseData, config, watcher, logger }) {
+      const root = fileURLToPath(config.root)
+      const dir = path.resolve(root, base)
+
+      async function sync() {
+        const names = (await fs.readdir(dir, { recursive: true })).filter(
+          (name) => name.endsWith('.org')
+        )
+
+        store.clear()
+        for (const name of names) {
+          const filePath = path.join(dir, name)
+          const file = new VFile({
+            path: filePath,
+            value: await fs.readFile(filePath, 'utf-8'),
+          })
+          const { html, imagePaths } = await processor.toHtml(
+            await processor.toHast(file),
+            file
+          )
+          const id = name.replace(/\.org$/, '').replace(/(^|\/)index$/, '')
+
+          store.set({
+            id,
+            data: await parseData({
+              id,
+              data: file.data.astro?.frontmatter ?? {},
+              filePath,
+            }),
+            filePath: path.relative(root, filePath),
+            rendered: { html, metadata: { imagePaths } },
+            assetImports: imagePaths,
+          })
+        }
+      }
+
+      await sync()
+      watcher?.on('all', (_event, changed) => {
+        if (changed.startsWith(dir) && changed.endsWith('.org')) {
+          sync().catch((error) => logger.error(String(error)))
+        }
+      })
     },
   }
 }
