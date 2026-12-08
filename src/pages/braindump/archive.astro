@@ -6,20 +6,15 @@ import { INDEX, noteHref } from '../../lib/braindump'
 const formatDate = (date: Date) => date.toISOString().split('T')[0]
 const WEEK = 7 * 24 * 60 * 60 * 1000
 
-const notes = (await getCollection('braindump', (n) => n.id !== INDEX))
-  .map((note) => ({
-    ...note,
-    modified: note.data.modified ?? note.data.created,
-  }))
-  .sort((a, b) => a.data.title.localeCompare(b.data.title))
+const notes = (await getCollection('braindump', (n) => n.id !== INDEX)).sort(
+  (a, b) => a.data.title.localeCompare(b.data.title)
+)
 
 // NOTE: Relative to the build, as the site is static
 const sections = [
   {
     title: 'Recently Updated',
-    notes: notes.filter(
-      (n) => n.modified && Date.now() - n.modified.getTime() <= WEEK
-    ),
+    notes: notes.filter((n) => Date.now() - n.data.modified.getTime() <= WEEK),
   },
   { title: 'All Notes', notes },
 ]
@@ -52,7 +47,7 @@ const sections = [
                   {section.notes.map((note) => (
                     <tr>
                       <td class="whitespace-nowrap">
-                        {note.modified && formatDate(note.modified)}
+                        {formatDate(note.data.modified)}
                       </td>
                       <td>
                         <a href={noteHref(note.id)}>{note.data.title}</a>
