@@ -49,6 +49,7 @@ export function createOrgProcessor(options: Options = {}) {
     .use(uniorg)
     .use(uniorgPlugins)
     .use(uniorg2rehype, options.uniorgRehypeOptions ?? {})
+    .use(lintAccessibility)
 
   const hastToHtml = unified().use(rehypePlugins).use(rehypeStringify)
 
@@ -98,6 +99,7 @@ export function orgLoader({
             await processor.toHast(file),
             file
           )
+          file.messages.forEach((m) => logger.warn(`${name}: ${m.reason}`))
           const id = name.replace(/\.org$/, '').replace(/(^|\/)index$/, '')
 
           store.set({
@@ -169,6 +171,35 @@ function saveIds() {
 
         ids['id:' + id] = '#' + data?.hProperties?.id
       }
+    })
+  }
+}
+
+// Org has no alt text unless `#+attr_html: :alt` is set, headings skip levels
+// when the outline does, and a list takes the type of its first item, so flag
+// all three while writing.
+function lintAccessibility() {
+  return function (tree: AstRoot, file: VFile) {
+    let level = 0
+    visit(tree, 'element', (node) => {
+      if (node.tagName === 'img' && node.properties.alt === undefined) {
+        file.message(`image "${node.properties.src}" has no alt text`)
+      }
+      const descriptive = node.tagName === 'dl'
+      if (
+        ['dl', 'ul', 'ol'].includes(node.tagName) &&
+        node.children.some(
+          (c) => c.type === 'element' && descriptive === (c.tagName === 'li')
+        )
+      ) {
+        file.message(`list mixes "term ::" items with plain items`)
+      }
+      const heading = /^h([1-6])$/.exec(node.tagName)?.[1]
+      if (!heading) return
+      if (Number(heading) > level + 1) {
+        file.message(`heading skips from h${level} to h${heading}`)
+      }
+      level = Number(heading)
     })
   }
 }

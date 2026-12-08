@@ -45,13 +45,58 @@ export const orgOptions: Options = {
           h('figcaption', this.toHast(caption, org)),
         ])
       },
+      // NOTE: uniorg-rehype builds the todo, priority and tag spans with the
+      // headline as their node, which copies the headline's id onto each one
+      headline: function (org) {
+        if (!org.todoKeyword && !org.priority && org.tags.length <= 0) {
+          return null
+        }
+
+        const tags = org.tags.flatMap((t) => [
+          '\xa0',
+          h('span.tag', { className: `tag-${t}` }, t),
+        ])
+        return this.h(org, `h${org.level}`, {}, [
+          ...(org.todoKeyword
+            ? [
+                h(
+                  'span.todo-keyword',
+                  { className: org.todoKeyword },
+                  org.todoKeyword
+                ),
+                ' ',
+              ]
+            : []),
+          ...(org.priority
+            ? [
+                h(
+                  'span.priority',
+                  { className: `priority-${org.priority}` },
+                  `[${org.priority}]`
+                ),
+                ' ',
+              ]
+            : []),
+          ...this.toHast(org.children, org),
+          ...(tags.length > 0
+            ? ['\xa0\xa0\xa0', h('span.tags', tags.slice(1))]
+            : []),
+        ])
+      },
+      // NOTE: Scrollable regions must be reachable by keyboard, like the
+      // blocks shiki highlights
+      'fixed-width': (org) => {
+        return h('pre.fixed-width', { tabIndex: 0 }, org.value)
+      },
       'example-block': (org) => {
-        return h('pre.example', [{ type: 'text', value: org.value }])
+        return h('pre.example', { tabIndex: 0 }, [
+          { type: 'text', value: org.value },
+        ])
       },
       'src-block': function (org) {
         const snippet = h(
           'pre.src-block',
-          {},
+          { tabIndex: 0 },
           h(
             'code',
             {

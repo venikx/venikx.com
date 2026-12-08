@@ -482,7 +482,7 @@ The ~buildInputs~ is the one responsible for defining all the build dependencies
 of our package. Yet, we don't need it here because ~mkDerivation~ is a helper
 that already bundles ~gcc~ by default. These potential dependencies are also
 exposed to the isolated development environment via ~inputsFrom~. For a
-project with actual ~buildInputs~ look [[../handmade-hero-nixos/index.org][here]].
+project with actual ~buildInputs~, look at [[../handmade-hero-nixos/index.org][Building Handmade Hero with Nix Flakes]].
 
 The packages from the development environment (~nix developer~) are purposely
 not available during ~nix build~ and ~nix run~, in order to build and link the
@@ -516,6 +516,6 @@ If you wish to see a more /production/ level =flake.nix=, you can check out my
 [[https://github.com/venikx/venikx.com/blob/main/flake.nix][personal website]], [[https://github.com/venikx/uniorg/blob/master/flake.nix][uniorg]] (a project I contribute to) or my [[https://github.com/venikx/dotfiles][dotfiles]] (nix
 configuration for my laptop, desktop, and macbook).
 
-*** Fun Fact
+** Fun Fact
 Nix sounds like "nothing" for a Belgian, so when I'm talking in Dutch about Nix,
 it often get confusing. =I'm trying to understand nothing.=
