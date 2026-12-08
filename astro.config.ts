@@ -11,6 +11,7 @@ const modified = lastmod()
 
 export default defineConfig({
   trailingSlash: 'always',
+  compressHTML: true,
   prefetch: { prefetchAll: true },
   site: 'https://venikx.com',
   vite: {
