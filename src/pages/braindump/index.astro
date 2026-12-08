@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content'
 import Layout from '@layouts/Layout.astro'
 import FeedLink from '@components/FeedLink.astro'
+import Link from '@components/Link.astro'
 import { INDEX } from '../../lib/braindump'
 import { FEEDS } from '../../lib/feed'
 
@@ -28,11 +29,7 @@ const IndexContent = index && (await render(index)).Content
     <hr class="border-pink-200 border-2" />
     <p>
       Every note is listed in the
-      <a
-        href="/braindump/archive/"
-        class="text-pink-700 underline transition-colors ease-in duration-200 rounded-xs hover:bg-pink-100"
-        >Archive</a
-      >.
+      <Link href="/braindump/archive/">Archive</Link>.
     </p>
   </section>
 </Layout>
