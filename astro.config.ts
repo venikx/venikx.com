@@ -14,7 +14,7 @@ const modified = lastmod()
 
 export default defineConfig({
   trailingSlash: 'always',
-  prefetch: true,
+  prefetch: { prefetchAll: true },
   site: 'https://venikx.com',
   vite: {
     plugins: [tailwindcss()],
