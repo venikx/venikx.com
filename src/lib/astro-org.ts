@@ -6,7 +6,6 @@ import type { Root as AstRoot } from 'hast'
 import { visit } from 'unist-util-visit'
 import { VFile } from 'vfile'
 import { unified, type PluggableList } from 'unified'
-import rehypeParse from 'rehype-parse'
 import rehypeStringify from 'rehype-stringify'
 
 import uniorg from 'uniorg-parse'
@@ -48,10 +47,7 @@ export function createOrgProcessor(options: Options = {}) {
     .use(uniorgPlugins)
     .use(uniorg2rehype, options.uniorgRehypeOptions ?? {})
 
-  const htmlToHtml = unified()
-    .use(rehypeParse)
-    .use(rehypePlugins)
-    .use(rehypeStringify)
+  const hastToHtml = unified().use(rehypePlugins).use(rehypeStringify)
 
   return {
     async toHast(f: VFile) {
@@ -61,8 +57,8 @@ export function createOrgProcessor(options: Options = {}) {
       const imagePaths = collectLocalImagePaths(hast)
       markImagesForOptimization(hast)
 
-      const tree = await htmlToHtml.run(hast, f)
-      const html = htmlToHtml.stringify(tree as AstRoot, f)
+      const tree = await hastToHtml.run(hast, f)
+      const html = hastToHtml.stringify(tree as AstRoot, f)
 
       return { html, imagePaths }
     },
