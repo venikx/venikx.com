@@ -1,23 +1,6 @@
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
 
-/* Subset by scripts/subset-iosevka.sh */
-@font-face {
-  font-family: 'Iosevka';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('../assets/fonts/iosevka-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Iosevka';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url('../assets/fonts/iosevka-700.woff2') format('woff2');
-}
-
 @theme {
   --font-mono: 'Iosevka', monospace;
   --font-sans: 'IBM Plex Sans', sans-serif;

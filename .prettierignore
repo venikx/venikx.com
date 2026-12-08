@@ -1,3 +1,4 @@
 .direnv
 dist
 src/components/posthog.astro
+src/assets/fonts/iosevka.css
