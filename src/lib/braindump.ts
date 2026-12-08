@@ -146,7 +146,6 @@ export function braindumpLoader(): Loader {
             value: await fs.readFile(path.join(braindumpDir, name), 'utf-8'),
           })
           const hast = await processor.toHast(file)
-          file.messages.forEach((m) => logger.warn(`${name}: ${m.reason}`))
 
           const frontmatter = file.data.astro?.frontmatter ?? {}
           const tags = String(frontmatter.filetags ?? '')
@@ -160,6 +159,8 @@ export function braindumpLoader(): Loader {
             if (identifier) targets.delete(identifier)
             continue
           }
+
+          file.messages.forEach((m) => logger.warn(`${name}: ${m.reason}`))
 
           const slug = !identifier
             ? INDEX
@@ -191,7 +192,8 @@ export function braindumpLoader(): Loader {
         const root = fileURLToPath(config.root)
         store.clear()
         for (const note of notes) {
-          const description = summarize(note.hast)
+          const description =
+            note.frontmatter.description ?? summarize(note.hast)
           const { html, imagePaths } = await processor.toHtml(
             note.hast,
             note.file
@@ -232,12 +234,14 @@ export function braindumpLoader(): Loader {
 }
 
 // The first top-level paragraph with text, cut at a word boundary to fit a
-// search snippet. Paragraphs inside lists or tables are fragments.
+// search snippet. Paragraphs inside lists or tables are fragments, and so are
+// lead-ins to them ("Examples:").
 function summarize(tree: AstRoot, max = 160): string | undefined {
   let text = ''
   visit(tree, 'element', (node, _index, parent) => {
     if (node.tagName === 'p' && parent?.type === 'root') {
       text = toText(node.children).replace(/\s+/g, ' ').trim()
+      if (text.endsWith(':')) text = ''
     }
     return text ? EXIT : CONTINUE
   })

@@ -31,10 +31,11 @@ const backlinks = (await getEntries(entry.data.backlinks)).sort((a, b) =>
 
 <Layout
   kind="article"
-  title={`${entry.data.title} | Brain`}
+  title={entry.data.title}
+  section="Brain"
   description={
     entry.data.description ??
-    `${entry.data.title}, a note from Kevin's braindump.`
+    `Kevin's notes on ${entry.data.title}. Rough, linked to the rest of his braindump and always growing.`
   }
   published={entry.data.created}
   modified={updated}

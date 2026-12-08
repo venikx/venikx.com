@@ -27,6 +27,8 @@ const {
 
 type Props = {
   title: string
+  // NOTE: Only in <title>, previews and structured data use the bare title
+  section?: string
   description: string
   image?: ImageMetadata | undefined
   kind?: 'website' | 'article'
@@ -38,6 +40,7 @@ type Props = {
 
 const {
   title,
+  section,
   description,
   image,
   kind,
@@ -89,11 +92,11 @@ const jsonLd =
         }
       : undefined
 
-const section = SECTIONS.find((s) =>
+const sectionFeed = SECTIONS.find((s) =>
   Astro.url.pathname.startsWith(s.href)
 )?.feed
-const feeds = section
-  ? [section, ...Object.values(FEEDS).filter((f) => f !== section)]
+const feeds = sectionFeed
+  ? [sectionFeed, ...Object.values(FEEDS).filter((f) => f !== sectionFeed)]
   : Object.values(FEEDS)
 ---
 
@@ -107,7 +110,7 @@ const feeds = section
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
     ))}
 
-    <title>{`${title} | ${name}`}</title>
+    <title>{[title, section, name].filter((s) => !!s).join(" | ")}</title>
     <meta name="description" content={description} />
     <meta name="author" content={name} />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
