@@ -2,82 +2,81 @@
 import { Icon } from 'astro-icon/components'
 import { SECTIONS } from '../lib/sections'
 
-const links = [...SECTIONS, { href: '/about/', label: 'About' }]
+const links = [...SECTIONS, { href: '/about/', label: 'About' }].map((l) => ({
+  ...l,
+  current: Astro.url.pathname.startsWith(l.href)
+    ? ('page' as const)
+    : undefined,
+}))
 ---
 
-<header
-  class="hidden md:flex flex-col container w-full mx-auto my-4 px-8 max-w-3xl font-serif"
->
+<header class="hidden md:flex flex-col container w-full mx-auto my-4 px-8 max-w-3xl font-serif">
   <div class="flex justify-between items-center w-full">
-    <a class="font-bold tracking-tight text-lg" href="/"
-      >Kevin De Baerdemaeker</a
-    >
-    <nav class="flex items-center gap-8">
-      {
-        links.map((l) => (
-          <a href={l.href} class="p-2 hover:underline">
-            {l.label}
-          </a>
-        ))
-      }
+    <a class="font-bold tracking-tight text-lg" href="/">
+      Kevin De Baerdemaeker
+    </a>
+    <nav aria-label="Main" class="flex items-center gap-8">
+      {links.map((l) => (
+        <a href={l.href} aria-current={l.current} class="p-2 hover:underline">
+          {l.label}
+        </a>
+      ))}
     </nav>
   </div>
   <hr class="border-pink-200 border-2" />
 </header>
-<header
-  class="isolate md:hidden container w-full mx-auto py-4 px-8 max-w-3xl bg-pink-100 font-serif"
->
+<header class="isolate md:hidden container w-full mx-auto py-4 px-8 max-w-3xl bg-pink-100 font-serif">
   <div class="flex justify-between items-center">
-    <a class="font-bold text-lg" href="/">Kevin De Baerdemaeker</a>
+    <a class="font-bold text-lg" href="/">
+      Kevin De Baerdemaeker
+    </a>
     <button
-      id="open-menu"
-      class="hover:bg-pink-200 h-10 w-10 rounded-lg"
-      aria-label="Open Navigation Menu"
+      id="menu-toggle"
+      class="group hover:bg-pink-200 h-10 w-10 rounded-lg"
+      aria-label="Navigation Menu"
       aria-controls="mobile-nav"
       aria-expanded="false"
     >
-      <Icon name="jam:menu" class="size-6 mx-auto" />
-    </button>
-    <button
-      id="close-menu"
-      class="hover:bg-pink-200 hidden h-10 w-10 rounded-lg"
-      aria-label="Close Navigation Menu"
-      aria-controls="mobile-nav"
-      aria-expanded="true"
-    >
-      <Icon name="jam:close" class="size-6 mx-auto" />
+      <Icon name="jam:menu" class="size-6 mx-auto group-aria-expanded:hidden" />
+      <Icon
+        name="jam:close"
+        class="size-6 mx-auto hidden group-aria-expanded:block"
+      />
     </button>
   </div>
-  <nav id="mobile-nav" class="hidden flex flex-col items-center py-4">
-    {
-      links.map((l) => (
-        <a
-          href={l.href}
-          class="w-full text-center text-xl py-8 hover:bg-pink-200 rounded-lg"
-        >
-          {l.label}
-        </a>
-      ))
-    }
+  <nav
+    id="mobile-nav"
+    aria-label="Main"
+    class="hidden flex flex-col items-center py-4"
+  >
+    {links.map((l) => (
+      <a
+        href={l.href}
+        aria-current={l.current}
+        class="w-full text-center text-xl py-8 hover:bg-pink-200 rounded-lg"
+      >
+        {l.label}
+      </a>
+    ))}
   </nav>
 </header>
 
 <script>
-  const openMenu = document.getElementById('open-menu')
-  const closeMenu = document.getElementById('close-menu')
+  const toggle = document.getElementById('menu-toggle')
   const mobileNav = document.getElementById('mobile-nav')
 
-  openMenu?.addEventListener('click', () => {
-    openMenu?.classList.add('hidden')
-    closeMenu?.classList.remove('hidden')
-    mobileNav?.classList.remove('hidden')
-    closeMenu?.focus()
-  })
+  const setOpen = (open: boolean) => {
+    toggle?.setAttribute('aria-expanded', String(open))
+    mobileNav?.classList.toggle('hidden', !open)
+  }
 
-  closeMenu?.addEventListener('click', () => {
-    openMenu?.classList.remove('hidden')
-    closeMenu?.classList.add('hidden')
-    mobileNav?.classList.add('hidden')
-    openMenu?.focus()
+  toggle?.addEventListener('click', () =>
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true')
+  )
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || toggle?.getAttribute('aria-expanded') !== 'true')
+      return
+    setOpen(false)
+    toggle.focus()
   })
 </script>

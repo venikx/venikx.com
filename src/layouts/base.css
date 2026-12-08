@@ -57,7 +57,7 @@
   }
 
   .prose dd:before {
-    content: '╰──';
+    content: '╰──' / '';
     @apply pr-2;
   }
 
@@ -68,5 +68,14 @@
   .prose dl p {
     margin: 0;
     display: inline-block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
