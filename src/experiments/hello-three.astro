@@ -20,8 +20,6 @@ export const meta: ExperimentMeta = {
   const canvas = document.getElementById('webgl')
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('missing canvas')
 
-  const sizes = { width: canvas.clientWidth, height: canvas.clientHeight }
-
   const scene = new THREE.Scene()
 
   const mesh = new THREE.Mesh(
@@ -30,11 +28,17 @@ export const meta: ExperimentMeta = {
   )
   scene.add(mesh)
 
-  const camera = new THREE.PerspectiveCamera(75, sizes.width / sizes.height)
+  const camera = new THREE.PerspectiveCamera(75)
   camera.position.z = 3
   scene.add(camera)
 
   const renderer = new THREE.WebGLRenderer({ canvas })
-  renderer.setSize(sizes.width, sizes.height, false)
-  renderer.render(scene, camera)
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+
+  new ResizeObserver(() => {
+    camera.aspect = canvas.clientWidth / canvas.clientHeight
+    camera.updateProjectionMatrix()
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
+    renderer.render(scene, camera)
+  }).observe(canvas)
 </script>

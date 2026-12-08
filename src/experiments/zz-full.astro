@@ -14,12 +14,15 @@ export const meta: ExperimentMeta = {
 
 <script>
   const c = document.getElementById('zz') as HTMLCanvasElement
-  c.width = innerWidth
-  c.height = innerHeight
   const g = c.getContext('2d')!
-  const grad = g.createLinearGradient(0, 0, c.width, c.height)
-  grad.addColorStop(0, '#581c87')
-  grad.addColorStop(1, '#f9a8d4')
-  g.fillStyle = grad
-  g.fillRect(0, 0, c.width, c.height)
+
+  new ResizeObserver(() => {
+    c.width = c.clientWidth * devicePixelRatio
+    c.height = c.clientHeight * devicePixelRatio
+    const grad = g.createLinearGradient(0, 0, c.width, c.height)
+    grad.addColorStop(0, '#581c87')
+    grad.addColorStop(1, '#f9a8d4')
+    g.fillStyle = grad
+    g.fillRect(0, 0, c.width, c.height)
+  }).observe(c)
 </script>
