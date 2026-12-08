@@ -1,5 +1,8 @@
 ---
 import { Icon } from 'astro-icon/components'
+import { SECTIONS } from '../lib/sections'
+
+const links = [...SECTIONS, { href: '/about/', label: 'About' }]
 ---
 
 <header
@@ -10,10 +13,13 @@ import { Icon } from 'astro-icon/components'
       >Kevin De Baerdemaeker</a
     >
     <nav class="flex items-center gap-8">
-      <a href="/posts/" class="p-2 hover:underline">Writing</a>
-      <a href="/braindump/" class="p-2 hover:underline">Brain</a>
-      <a href="/lab/" class="p-2 hover:underline">Lab</a>
-      <a href="/about/" class="p-2 hover:underline">About</a>
+      {
+        links.map((l) => (
+          <a href={l.href} class="p-2 hover:underline">
+            {l.label}
+          </a>
+        ))
+      }
     </nav>
   </div>
   <hr class="border-pink-200 border-2" />
@@ -39,26 +45,16 @@ import { Icon } from 'astro-icon/components'
     </button>
   </div>
   <nav id="mobile-nav" class="hidden flex flex-col items-center py-4">
-    <a
-      href="/posts/"
-      class="w-full text-center text-xl py-8 hover:bg-pink-200 rounded-lg"
-      >Writing</a
-    >
-    <a
-      href="/braindump/"
-      class="w-full text-center text-xl py-8 hover:bg-pink-200 rounded-lg"
-      >Brain</a
-    >
-    <a
-      href="/lab/"
-      class="w-full text-center text-xl py-8 hover:bg-pink-200 rounded-lg"
-      >Lab</a
-    >
-    <a
-      href="/about/"
-      class="w-full text-center text-xl py-8 hover:bg-pink-200 rounded-lg"
-      >About</a
-    >
+    {
+      links.map((l) => (
+        <a
+          href={l.href}
+          class="w-full text-center text-xl py-8 hover:bg-pink-200 rounded-lg"
+        >
+          {l.label}
+        </a>
+      ))
+    }
   </nav>
 </header>
 
