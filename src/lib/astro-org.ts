@@ -18,6 +18,15 @@ import { uniorgSlug } from 'uniorg-slug'
 import { visitIds } from 'orgast-util-visit-ids'
 import type { OrgData } from 'uniorg'
 
+declare module 'vfile' {
+  interface DataMap {
+    astro: {
+      frontmatter: Record<string, string | undefined>
+      ids?: Record<string, string>
+    }
+  }
+}
+
 export type Options = {
   uniorgPlugins?: PluggableList
   uniorgRehypeOptions?: UniorgRehypeOptions
