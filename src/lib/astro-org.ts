@@ -61,9 +61,8 @@ export function createOrgProcessor(options: Options = {}) {
       const imagePaths = collectLocalImagePaths(hast)
       markImagesForOptimization(hast)
 
-      // TODO(Kevin): Typescript mismatch about the same packag?
-      await htmlToHtml.run(hast)
-      const html = htmlToHtml.stringify(hast as any, f)
+      const tree = await htmlToHtml.run(hast, f)
+      const html = htmlToHtml.stringify(tree as AstRoot, f)
 
       return { html, imagePaths }
     },
