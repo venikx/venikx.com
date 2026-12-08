@@ -6,6 +6,11 @@ import '@fontsource/ibm-plex-sans/700.css'
 import '@fontsource/ibm-plex-serif/400.css'
 import '@fontsource/ibm-plex-serif/600.css'
 
+// Fonts the first paint uses: body text and headings.
+import plexSans400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url'
+import plexSerif600 from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-600-normal.woff2?url'
+const preloadFonts = [plexSans400, plexSerif600]
+
 import { getEntry } from 'astro:content'
 import Header from '@components/Header.astro'
 import Footer from '@components/Footer.astro'
@@ -96,6 +101,10 @@ const feeds = section
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {preloadFonts.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
 
     <title>{`${title} | ${name}`}</title>
     <meta name="description" content={description} />
