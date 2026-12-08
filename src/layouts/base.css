@@ -17,7 +17,7 @@
   --tw-prose-code: var(--color-pink-700);
   --tw-prose-pre-code: var(--color-zinc-950);
   --tw-prose-pre-bg: var(--color-purple-100);
-  @apply prose-a:transition-colors prose-a:rounded-xs prose-a:ease-in prose-a:duration-200 hover:prose-a:bg-pink-100;
+  @apply prose-a:transition-colors prose-a:rounded-xs prose-a:ease-in prose-a:duration-200 prose-a:hover:bg-pink-100;
 }
 
 @layer base {
