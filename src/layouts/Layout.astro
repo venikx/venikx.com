@@ -94,7 +94,7 @@ const feeds = section
         />
       ))
     }
-    <PostHog />
+    {import.meta.env.PROD && <PostHog />}
   </head>
   <body class="font-sans bg-purple-50 text-zinc-900 leading-relaxed">
     {

@@ -1,2 +1,3 @@
 .direnv
 dist
+src/components/posthog.astro
