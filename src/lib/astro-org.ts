@@ -203,6 +203,7 @@ function collectLocalImagePaths(tree: AstRoot): string[] {
 // so Astro's content layer image pipeline picks them up.
 function markImagesForOptimization(tree: AstRoot) {
   const occurrenceMap = new Map<string, number>()
+  let first = true
 
   visit(tree, 'element', (node) => {
     if (
@@ -222,7 +223,17 @@ function markImagesForOptimization(tree: AstRoot) {
             widths: [480, 704, 1056, 1408],
             sizes: '(min-width: 768px) 704px, calc(100vw - 4rem)',
           }
-      const imageProps = { ...node.properties, ...responsive, src, index }
+      // The first image is often in the initial viewport and the LCP, so
+      // don't make the browser wait for layout to discover it.
+      const loading = first ? { loading: 'eager' } : {}
+      first = false
+      const imageProps = {
+        ...node.properties,
+        ...responsive,
+        ...loading,
+        src,
+        index,
+      }
       node.properties = {
         __ASTRO_IMAGE_: JSON.stringify(imageProps),
       }
