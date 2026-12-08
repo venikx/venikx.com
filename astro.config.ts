@@ -4,7 +4,6 @@ import mdx from '@astrojs/mdx'
 import tailwindcss from '@tailwindcss/vite'
 import icon from 'astro-icon'
 
-import org from './src/lib/astro-org'
 import { braindump } from './src/lib/braindump'
 import { lastmod } from './src/lib/lastmod'
 
@@ -28,7 +27,6 @@ export default defineConfig({
         carbon: ['logo-github', 'logo-linkedin', 'email', 'rss'],
       },
     }),
-    org(),
     braindump(),
     modified.integration,
     sitemap({ serialize: modified.serialize }),

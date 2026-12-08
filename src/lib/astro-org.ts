@@ -2,7 +2,6 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { AstroIntegration, HookParameters } from 'astro'
 import type { Loader } from 'astro/loaders'
 import type { Root as AstRoot } from 'hast'
 import { visit } from 'unist-util-visit'
@@ -23,11 +22,6 @@ export type Options = {
   uniorgPlugins?: PluggableList
   uniorgRehypeOptions?: UniorgRehypeOptions
   rehypePlugins?: PluggableList
-}
-
-type SetupHookParams = HookParameters<'astro:config:setup'> & {
-  // NOTE: `addPageExtension` is not a public API
-  addPageExtension: (extension: string) => void
 }
 
 export function createOrgProcessor(options: Options = {}) {
@@ -61,18 +55,6 @@ export function createOrgProcessor(options: Options = {}) {
       const html = hastToHtml.stringify(tree as AstRoot, f)
 
       return { html, imagePaths }
-    },
-  }
-}
-
-export default function org(): AstroIntegration {
-  return {
-    name: 'astro-org',
-    hooks: {
-      'astro:config:setup': (params) => {
-        const { addPageExtension } = params as SetupHookParams
-        addPageExtension('.org')
-      },
     },
   }
 }
