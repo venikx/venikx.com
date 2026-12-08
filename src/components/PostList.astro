@@ -19,7 +19,7 @@ const formatDate = (date: Date) => date.toISOString().split('T')[0]
             class="transition-colors ease-in duration-200 inline-flex hover:bg-pink-100 rounded-lg py-1 px-4 -ml-4"
           >
             <div>{formatDate(post.data.created)}</div>
-            <h3 class="inline m-0 pl-6 font-normal">{post.data.title}</h3>
+            <span class="pl-6 font-serif">{post.data.title}</span>
           </a>
         )
       })
