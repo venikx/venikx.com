@@ -14,5 +14,5 @@
       }
     ]
   },
-  "include": ["src/**/*", "astro.config.ts", "tailwind.config.ts"]
+  "include": ["src/**/*", "astro.config.ts"]
 }
