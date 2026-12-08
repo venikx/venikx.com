@@ -20,7 +20,8 @@
           src = ./.;
 
           nodejs = pkgs.nodejs_24;
-          npmDepsHash = "sha256-vnTBqCvy4fo4vNhGFIyjW4G9XNpyNZO3OVubiYAhk+w=";
+          npmDeps = pkgs.importNpmLock { npmRoot = ./.; };
+          npmConfigHook = pkgs.importNpmLock.npmConfigHook;
 
           buildPhase = ''
             npm run build
