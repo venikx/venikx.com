@@ -1,4 +1,9 @@
 ---
+type Props = {
+  posts: { id: string; data: { title: string; created: Date } }[]
+  base?: string
+}
+
 const { posts, base = '/posts/' } = Astro.props
 const formatDate = (date: Date) => date.toISOString().split('T')[0]
 ---
@@ -6,7 +11,7 @@ const formatDate = (date: Date) => date.toISOString().split('T')[0]
 <div class="flex flex-col w-fit -mt-1 mb-4">
   {
     posts.length > 0 ? (
-      posts.map((post: (typeof posts)[number]) => {
+      posts.map((post) => {
         const link = `${base}${post.id}/`
         return (
           <a

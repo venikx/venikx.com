@@ -21,6 +21,15 @@ const {
   data: { name },
 } = entry
 
+type Props = {
+  title: string
+  description: string
+  image?: ImageMetadata | undefined
+  kind?: 'website' | 'article'
+  modified?: Date | undefined
+  bare?: boolean | undefined
+}
+
 const { title, description, image, kind, modified, bare = false } = Astro.props
 
 import { getImage } from 'astro:assets'
