@@ -11,10 +11,7 @@
     inputs.flake-utils.lib.eachDefaultSystem (
       system:
       let
-        pkgs = import inputs.nixpkgs {
-          inherit system;
-          config.allowUnfree = true;
-        };
+        pkgs = inputs.nixpkgs.legacyPackages.${system};
       in
       {
         packages.default = pkgs.buildNpmPackage {
