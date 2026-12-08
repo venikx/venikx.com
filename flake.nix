@@ -12,9 +12,7 @@
       system:
       let
         pkgs = inputs.nixpkgs.legacyPackages.${system};
-      in
-      {
-        packages.default = pkgs.buildNpmPackage {
+        site = pkgs.buildNpmPackage {
           pname = "venikx-com";
           version = "0.0.1";
           src = ./.;
@@ -29,6 +27,22 @@
 
           installPhase = ''
             cp -r dist $out
+          '';
+        };
+      in
+      {
+        packages.default = site;
+
+        # Builds the site against a fixture braindump, the same way infra
+        # injects the real one.
+        checks.default = site.overrideAttrs {
+          BRAINDUMP_DIR = ./test/braindump;
+          doInstallCheck = true;
+          installCheckPhase = ''
+            pages=$out/braindump
+            if ! grep -q 'href="/braindump/20250101t120000-hello/"' $pages/20250102t120000-world/index.html; then echo "World is missing its backlink from Hello"; exit 1; fi
+            if [ -e $pages/20250103t120000-secret ]; then echo "private note was published"; exit 1; fi
+            if grep -q 20250103t120000 $pages/20250101t120000-hello/index.html; then echo "Hello links to the private note"; exit 1; fi
           '';
         };
 

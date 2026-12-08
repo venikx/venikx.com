@@ -1,0 +1,8 @@
+#+title:      Hello
+#+date:       [2025-01-01 Wed 12:00]
+#+filetags:   :fixture:
+#+identifier: 20250101T120000
+#+modified:   [2025-01-02 Thu 12:00]
+
+Links to [[denote:20250102T120000][World]], and to a [[denote:20250103T120000][private note]] that
+only exists in dev.

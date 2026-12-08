@@ -1,0 +1,4 @@
+#+title: Index
+#+modified: [2025-01-03 Fri 12:00]
+
+The fixture braindump for =nix flake check=. Start at [[denote:20250101T120000][Hello]].
