@@ -112,8 +112,12 @@ export function braindumpLoader(): Loader {
   return {
     name: 'braindump',
     async load({ store, parseData, logger, config }) {
-      const names = await fs.readdir(braindumpDir).catch(() => {
-        logger.warn(`No notes at ${braindumpDir}, set BRAINDUMP_DIR.`)
+      const names = await fs.readdir(braindumpDir).catch((cause) => {
+        const message = `No notes at ${braindumpDir}, set BRAINDUMP_DIR.`
+        if (process.env.NODE_ENV !== 'development') {
+          throw new Error(message, { cause })
+        }
+        logger.warn(message)
         return []
       })
 
