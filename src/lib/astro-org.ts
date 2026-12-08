@@ -214,7 +214,15 @@ function markImagesForOptimization(tree: AstRoot) {
       const index = occurrenceMap.get(src) || 0
       occurrenceMap.set(src, index + 1)
 
-      const imageProps = { ...node.properties, src, index }
+      // The prose column is 704px wide (max-w-3xl minus px-8), so ship
+      // widths for it instead of the source size. SVGs scale on their own.
+      const responsive = src.endsWith('.svg')
+        ? {}
+        : {
+            widths: [480, 704, 1056, 1408],
+            sizes: '(min-width: 768px) 704px, calc(100vw - 4rem)',
+          }
+      const imageProps = { ...node.properties, ...responsive, src, index }
       node.properties = {
         __ASTRO_IMAGE_: JSON.stringify(imageProps),
       }
