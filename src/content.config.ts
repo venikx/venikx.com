@@ -9,7 +9,6 @@ const post = ({ image }: SchemaContext) =>
     title: z.string(),
     description: z.string(),
     cover: z.optional(image()),
-    draft: z.optional(z.coerce.boolean()),
     filetags: z.string().transform((f) => f.split(':').filter((f) => !!f)),
   })
 
@@ -20,6 +19,11 @@ const blog = defineCollection({
   loader: glob({ pattern: '**/*.org', base: './src/content/blog' }),
   schema: (ctx) =>
     post(ctx).extend({
+      draft: z.optional(
+        z
+          .enum(['t', 'true', 'nil', 'false'])
+          .transform((v) => v === 't' || v === 'true')
+      ),
       created: z.string().transform(orgDateToDate),
       modified: z.string().transform(orgDateToDate),
     }),
@@ -29,6 +33,7 @@ const interactive = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/interactive' }),
   schema: (ctx) =>
     post(ctx).extend({
+      draft: z.optional(z.boolean()),
       created: z.coerce.date(),
       modified: z.optional(z.coerce.date()),
     }),
