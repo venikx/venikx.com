@@ -111,106 +111,120 @@ export function braindumpLoader(): Loader {
 
   return {
     name: 'braindump',
-    async load({ store, parseData, logger, config }) {
-      const names = await fs.readdir(braindumpDir).catch((cause) => {
-        const message = `No notes at ${braindumpDir}, set BRAINDUMP_DIR.`
-        if (process.env.NODE_ENV !== 'development') {
-          throw new Error(message, { cause })
-        }
-        logger.warn(message)
-        return []
-      })
-
-      const targets = new Map<string, Target>()
-      const entries: {
-        name: string
-        identifier?: string | undefined
-        title?: string | undefined
-      }[] = []
-      for (const name of names) {
-        const [, identifier, title] = name.match(DENOTE) ?? []
-        if (name === 'index.org') {
-          entries.push({ name })
-        } else if (identifier && path.extname(name) === '.org') {
-          entries.push({ name, identifier, title })
-        } else if (identifier && isFile(name)) {
-          targets.set(identifier, { href: `/braindump/files/${name}` })
-        }
-      }
-
-      const notes: Note[] = []
-      for (const { name, identifier, title } of entries) {
-        const file = new VFile({
-          path: path.join(braindumpDir, name),
-          value: await fs.readFile(path.join(braindumpDir, name), 'utf-8'),
-        })
-        const hast = await processor.toHast(file)
-        file.messages.forEach((m) => logger.warn(`${name}: ${m.reason}`))
-
-        const frontmatter = file.data.astro?.frontmatter ?? {}
-        const tags = String(frontmatter.filetags ?? '')
-          .split(/[:\s]+/)
-          .filter((t) => !!t)
-        if (
-          tags.includes('private') &&
-          process.env.NODE_ENV !== 'development'
-        ) {
-          // NOTE: Exports of the note (pdf, ...) share its identifier
-          if (identifier) targets.delete(identifier)
-          continue
-        }
-
-        const slug = !identifier
-          ? INDEX
-          : [identifier.toLowerCase(), title].filter((s) => !!s).join('-')
-        const note: Note = {
-          slug,
-          title: frontmatter.title || slug,
-          tags,
-          file,
-          hast,
-          frontmatter,
-          backlinks: new Set(),
-        }
-        notes.push(note)
-        if (identifier) targets.set(identifier, { href: noteHref(slug), note })
-      }
-
-      for (const note of notes) {
-        rewriteLinks(note.hast, (href) => {
-          const target = resolveLink(targets, href)
-          if (target?.note && target.note !== note) {
-            target.note.backlinks.add(note)
+    async load({ store, parseData, logger, config, watcher }) {
+      async function sync() {
+        const names = await fs.readdir(braindumpDir).catch((cause) => {
+          const message = `No notes at ${braindumpDir}, set BRAINDUMP_DIR.`
+          if (process.env.NODE_ENV !== 'development') {
+            throw new Error(message, { cause })
           }
-          return target
+          logger.warn(message)
+          return []
         })
+
+        const targets = new Map<string, Target>()
+        const entries: {
+          name: string
+          identifier?: string | undefined
+          title?: string | undefined
+        }[] = []
+        for (const name of names) {
+          const [, identifier, title] = name.match(DENOTE) ?? []
+          if (name === 'index.org') {
+            entries.push({ name })
+          } else if (identifier && path.extname(name) === '.org') {
+            entries.push({ name, identifier, title })
+          } else if (identifier && isFile(name)) {
+            targets.set(identifier, { href: `/braindump/files/${name}` })
+          }
+        }
+
+        const notes: Note[] = []
+        for (const { name, identifier, title } of entries) {
+          const file = new VFile({
+            path: path.join(braindumpDir, name),
+            value: await fs.readFile(path.join(braindumpDir, name), 'utf-8'),
+          })
+          const hast = await processor.toHast(file)
+          file.messages.forEach((m) => logger.warn(`${name}: ${m.reason}`))
+
+          const frontmatter = file.data.astro?.frontmatter ?? {}
+          const tags = String(frontmatter.filetags ?? '')
+            .split(/[:\s]+/)
+            .filter((t) => !!t)
+          if (
+            tags.includes('private') &&
+            process.env.NODE_ENV !== 'development'
+          ) {
+            // NOTE: Exports of the note (pdf, ...) share its identifier
+            if (identifier) targets.delete(identifier)
+            continue
+          }
+
+          const slug = !identifier
+            ? INDEX
+            : [identifier.toLowerCase(), title].filter((s) => !!s).join('-')
+          const note: Note = {
+            slug,
+            title: frontmatter.title || slug,
+            tags,
+            file,
+            hast,
+            frontmatter,
+            backlinks: new Set(),
+          }
+          notes.push(note)
+          if (identifier)
+            targets.set(identifier, { href: noteHref(slug), note })
+        }
+
+        for (const note of notes) {
+          rewriteLinks(note.hast, (href) => {
+            const target = resolveLink(targets, href)
+            if (target?.note && target.note !== note) {
+              target.note.backlinks.add(note)
+            }
+            return target
+          })
+        }
+
+        const root = fileURLToPath(config.root)
+        store.clear()
+        for (const note of notes) {
+          const { html, imagePaths } = await processor.toHtml(
+            note.hast,
+            note.file
+          )
+          store.set({
+            id: note.slug,
+            data: await parseData({
+              id: note.slug,
+              data: {
+                title: note.title,
+                filetags: note.tags,
+                created: note.frontmatter.date,
+                modified: note.frontmatter.modified,
+                backlinks: [...note.backlinks].map((n) => n.slug),
+              },
+            }),
+            filePath: path.relative(root, note.file.path),
+            rendered: { html, metadata: { imagePaths } },
+            assetImports: imagePaths,
+          })
+        }
+        logger.info(`Loaded ${notes.length} notes from ${braindumpDir}`)
       }
 
-      const root = fileURLToPath(config.root)
-      store.clear()
-      for (const note of notes) {
-        const { html, imagePaths } = await processor.toHtml(
-          note.hast,
-          note.file
-        )
-        store.set({
-          id: note.slug,
-          data: await parseData({
-            id: note.slug,
-            data: {
-              title: note.title,
-              filetags: note.tags,
-              created: note.frontmatter.date,
-              modified: note.frontmatter.modified,
-              backlinks: [...note.backlinks].map((n) => n.slug),
-            },
-          }),
-          filePath: path.relative(root, note.file.path),
-          rendered: { html, metadata: { imagePaths } },
-          assetImports: imagePaths,
-        })
-      }
-      logger.info(`Loaded ${notes.length} notes from ${braindumpDir}`)
+      await sync()
+
+      // ~/org is outside the project, so Vite does not watch it by default.
+      // Reloads run one after another, so the last one always wins.
+      watcher?.add(braindumpDir)
+      let queue = Promise.resolve()
+      watcher?.on('all', (_event, changed) => {
+        if (!changed.startsWith(braindumpDir + path.sep)) return
+        queue = queue.then(sync).catch((error) => logger.error(String(error)))
+      })
     },
   }
 }
