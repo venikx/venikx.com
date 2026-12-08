@@ -23,7 +23,7 @@
           src = ./.;
 
           nodejs = pkgs.nodejs_24;
-          npmDepsHash = "sha256-4L0nXXD8kXFUSskB7V2SgIJCaNwTkRLvlXv1Ha/oWSg=";
+          npmDepsHash = "sha256-qKgxq76ScYrAjsL7tBdui9GbeyPADECUVVuJ2ejeFUU=";
 
           buildPhase = ''
             npm run build
