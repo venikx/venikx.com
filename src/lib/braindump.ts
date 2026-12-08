@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url'
 
 import type { AstroIntegration } from 'astro'
 import type { Loader } from 'astro/loaders'
-import type { Root as AstRoot } from 'hast'
+import type { Root as AstRoot, ElementContent } from 'hast'
 import type { OrgData, OrgNode, PropertyDrawer } from 'uniorg'
-import { visit } from 'unist-util-visit'
+import { CONTINUE, EXIT, visit } from 'unist-util-visit'
 import { visitIds } from 'orgast-util-visit-ids'
 import { VFile } from 'vfile'
 
@@ -191,6 +191,7 @@ export function braindumpLoader(): Loader {
         const root = fileURLToPath(config.root)
         store.clear()
         for (const note of notes) {
+          const description = summarize(note.hast)
           const { html, imagePaths } = await processor.toHtml(
             note.hast,
             note.file
@@ -201,6 +202,7 @@ export function braindumpLoader(): Loader {
               id: note.slug,
               data: {
                 title: note.title,
+                description,
                 filetags: note.tags,
                 created: note.frontmatter.date,
                 modified: note.frontmatter.modified,
@@ -227,6 +229,34 @@ export function braindumpLoader(): Loader {
       })
     },
   }
+}
+
+// The first top-level paragraph with text, cut at a word boundary to fit a
+// search snippet. Paragraphs inside lists or tables are fragments.
+function summarize(tree: AstRoot, max = 160): string | undefined {
+  let text = ''
+  visit(tree, 'element', (node, _index, parent) => {
+    if (node.tagName === 'p' && parent?.type === 'root') {
+      text = toText(node.children).replace(/\s+/g, ' ').trim()
+    }
+    return text ? EXIT : CONTINUE
+  })
+  if (!text) return
+  if (text.length <= max) return text
+  const cut = text.lastIndexOf(' ', max - 1)
+  return text.slice(0, cut > 0 ? cut : max - 1) + '…'
+}
+
+function toText(nodes: ElementContent[]): string {
+  return nodes
+    .map((n) =>
+      n.type === 'text'
+        ? n.value
+        : n.type === 'element'
+          ? toText(n.children)
+          : ''
+    )
+    .join('')
 }
 
 // Heading links look like `denote:<identifier>::#<custom-id>`

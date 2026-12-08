@@ -54,6 +54,7 @@ export const braindumpItems = async (): Promise<RSSFeedItem[]> =>
     title: n.data.title,
     pubDate: n.data.created,
     link: noteHref(n.id),
+    description: n.data.description,
     categories: n.data.filetags,
   }))
 

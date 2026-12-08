@@ -65,6 +65,7 @@ const braindump = defineCollection({
     filetags: z.array(z.string()),
     created: z.string().transform(orgDateToDate).optional(),
     modified: z.string().transform(orgDateToDate),
+    description: z.string().optional(),
     backlinks: z.array(reference('braindump')),
   }),
 })
