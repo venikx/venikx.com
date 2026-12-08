@@ -1,17 +1,11 @@
 ---
 type Props = {
   href: string
-  rel?: string
   class?: string
   withColor?: boolean
 }
 
-const {
-  href,
-  rel: theirRel,
-  withColor = true,
-  class: classNames = '',
-} = Astro.props
+const { href, withColor = true, class: classNames = '' } = Astro.props
 
 const classes = [
   'underline',
@@ -24,7 +18,6 @@ const classes = [
   { 'text-zinc-900': !withColor },
   ...classNames.split(' '),
 ]
-const rel = theirRel ? `${theirRel} noopener` : 'noopener'
 ---
 
-<a class:list={classes} href={href} rel={rel}><slot /></a>
+<a class:list={classes} href={href} rel="noopener"><slot /></a>
