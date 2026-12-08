@@ -18,18 +18,17 @@ const { data, Content } = experiment
   kind="article"
   title={data.title}
   description={data.description}
+  published={data.created}
   modified={data.modified ?? data.created}
 >
-  {
-    data.fullscreen ? (
-      <Content />
-    ) : (
-      <>
-        <h1 class="text-4xl max-w-prose mb-8">{data.title}</h1>
-        <div class="prose prose-hackerman">
-          <Content />
-        </div>
-      </>
-    )
-  }
+  {data.fullscreen ? (
+    <Content />
+  ) : (
+    <>
+      <h1 class="text-4xl max-w-prose mb-8">{data.title}</h1>
+      <div class="prose prose-hackerman">
+        <Content />
+      </div>
+    </>
+  )}
 </Layout>

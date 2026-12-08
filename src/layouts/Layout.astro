@@ -26,6 +26,7 @@ type Props = {
   description: string
   image?: ImageMetadata | undefined
   kind?: 'website' | 'article'
+  published?: Date | undefined
   modified?: Date
   bare?: boolean | undefined
   noindex?: boolean
@@ -36,6 +37,7 @@ const {
   description,
   image,
   kind,
+  published,
   modified,
   bare = false,
   noindex = false,
@@ -58,6 +60,30 @@ const ogImage = image
       alt: 'Pixel art of Kevin holding a game controller',
     }
 const ogType = kind ? kind : 'website'
+
+const author = { '@type': 'Person', name, url: Astro.site?.href }
+const jsonLd =
+  ogType === 'article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description,
+        datePublished: published?.toISOString(),
+        dateModified: modified?.toISOString(),
+        author,
+        image: new URL(ogImage.src, Astro.site).href,
+        url: canonicalUrl.href,
+      }
+    : Astro.url.pathname === '/'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: "Kevin's Hackerspace",
+          url: canonicalUrl.href,
+          author,
+        }
+      : undefined
 
 const section = SECTIONS.find((s) =>
   Astro.url.pathname.startsWith(s.href)
@@ -95,8 +121,20 @@ const feeds = section
     {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content={name} />
+    {published && (
+      <meta
+        property="article:published_time"
+        content={published.toISOString()}
+      />
+    )}
     {modified && (
       <meta property="article:modified_time" content={modified.toISOString()} />
+    )}
+    {jsonLd && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}
+      />
     )}
     <meta name="twitter:card" content="summary_large_image" />
 

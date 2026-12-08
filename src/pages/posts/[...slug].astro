@@ -26,21 +26,20 @@ const { Content } = await render(entry)
   title={entry.data.title}
   description={entry.data.description}
   image={entry.data.cover}
+  published={entry.data.created}
   modified={entry.data.modified ?? entry.data.created}
 >
   <h1 class="text-4xl max-w-prose mb-8">{entry.data.title}</h1>
-  {
-    entry.data.cover && (
-      <Image
-        src={entry.data.cover}
-        alt=""
-        widths={[640, 960, 1280, 1792]}
-        sizes="(min-width: 48rem) 48rem, 100vw"
-        priority
-        class="w-full aspect-[2.39/1] object-cover mb-8"
-      />
-    )
-  }
+  {entry.data.cover && (
+    <Image
+      src={entry.data.cover}
+      alt=""
+      widths={[640, 960, 1280, 1792]}
+      sizes="(min-width: 48rem) 48rem, 100vw"
+      priority
+      class="w-full aspect-[2.39/1] object-cover mb-8"
+    />
+  )}
   <div class="prose prose-hackerman">
     <Content />
   </div>
