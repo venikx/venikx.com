@@ -3,7 +3,6 @@ import rehypeShiftHeading, {
   type Options as RehypeShiftOptions,
 } from 'rehype-shift-heading'
 import { h } from 'hastscript'
-import type { Paragraph, WithAffiliatedKeywords } from 'uniorg'
 
 import type { Options } from './astro-org'
 
@@ -16,19 +15,16 @@ export const orgOptions: Options = {
         theme: 'synthwave-84',
         // NOTE: Bump colors below 4.5:1 contrast on the #262335 background
         colorReplacements: { '#fe4450': '#ff5562', '#d50': '#f26a1b' },
-        // NOTE: Only load the languages in use, unknown ones stay plain
         langs: [],
         lazy: true,
-        onError: () => {},
+        fallbackLanguage: 'text',
       } as RehypeShikiOptions,
     ],
   ],
   uniorgRehypeOptions: {
     handlers: {
       paragraph: function (org) {
-        // NOTE: uniorg's Paragraph type omits the affiliated keywords the
-        // parser attaches to it
-        const { affiliated } = org as Paragraph & WithAffiliatedKeywords
+        const { affiliated } = org
         const caption = [affiliated.CAPTION ?? []]
           .flat(3)
           .filter((n) => typeof n !== 'string')

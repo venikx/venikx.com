@@ -33,8 +33,6 @@
       {
         packages.default = site;
 
-        # Builds the site against a fixture braindump, the same way infra
-        # injects the real one.
         checks.default = site.overrideAttrs {
           BRAINDUMP_DIR = ./test/braindump;
           doCheck = true;

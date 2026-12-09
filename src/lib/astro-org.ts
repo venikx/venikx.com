@@ -39,7 +39,7 @@ export function createOrgProcessor(options: Options = {}) {
     [extractKeywords, { name: 'keywords' }],
     keywordsToFrontmatter,
     uniorgSlug,
-    saveIds,
+    anchorHeadlineIds,
     ...(options.uniorgPlugins ?? []),
   ]
 
@@ -69,8 +69,6 @@ export function createOrgProcessor(options: Options = {}) {
   }
 }
 
-// Ids match Astro's glob loader: `foo/index.org` is `foo`, `foo/bar.org` is
-// `foo/bar`.
 export function orgLoader({
   base,
   ...options
@@ -147,7 +145,7 @@ function keywordsToFrontmatter() {
   }
 }
 
-function saveIds() {
+function anchorHeadlineIds() {
   return transformer
 
   function transformer(tree: OrgData, file: any) {
@@ -161,10 +159,6 @@ function saveIds() {
         const headline = node.children[0] as any
         const data: any = (headline.data = headline.data || {})
         if (!data?.hProperties?.id) {
-          // NOTE: The headline doesn't have an html id assigned.
-          //
-          // Assign an html id property based on org id property, so the links
-          // are not broken.
           data.hProperties = data.hProperties || {}
           data.hProperties.id = id
         }
@@ -176,8 +170,7 @@ function saveIds() {
 }
 
 // Org has no alt text unless `#+attr_html: :alt` is set, headings skip levels
-// when the outline does, and a list takes the type of its first item, so flag
-// all three while writing.
+// when the outline does, and a list takes the type of its first item.
 function lintAccessibility() {
   return function (tree: AstRoot, file: VFile) {
     let level = 0
@@ -232,6 +225,8 @@ function collectLocalImagePaths(tree: AstRoot): string[] {
 // Replaces <img src="./foo.png" alt="bar"> with
 // <img __ASTRO_IMAGE_='{"src":"./foo.png","alt":"bar","index":0}'>
 // so Astro's content layer image pipeline picks them up.
+const PROSE_WIDTH = 704
+
 function markImagesForOptimization(tree: AstRoot) {
   const occurrenceMap = new Map<string, number>()
   let first = true
@@ -246,16 +241,12 @@ function markImagesForOptimization(tree: AstRoot) {
       const index = occurrenceMap.get(src) || 0
       occurrenceMap.set(src, index + 1)
 
-      // The prose column is 704px wide (max-w-3xl minus px-8), so ship
-      // widths for it instead of the source size. SVGs scale on their own.
       const responsive = src.endsWith('.svg')
         ? {}
         : {
-            widths: [480, 704, 1056, 1408],
-            sizes: '(min-width: 768px) 704px, calc(100vw - 4rem)',
+            widths: [480, PROSE_WIDTH, PROSE_WIDTH * 1.5, PROSE_WIDTH * 2],
+            sizes: `(min-width: 768px) ${PROSE_WIDTH}px, calc(100vw - 4rem)`,
           }
-      // The first image is often in the initial viewport and the LCP, so
-      // don't make the browser wait for layout to discover it.
       const loading = first ? { loading: 'eager' } : {}
       first = false
       const imageProps = {

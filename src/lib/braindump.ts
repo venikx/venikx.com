@@ -15,9 +15,6 @@ import { VFile } from 'vfile'
 import { createOrgProcessor } from './astro-org'
 import { orgOptions } from './org-options'
 
-// The notes live in their own repo (github.com/venikx/braindump), managed by
-// denote. Only top-level notes are published, unless tagged `private`, which
-// only show up during development.
 const braindumpDir = path.resolve(
   (process.env.BRAINDUMP_DIR ?? '~/org').replace(/^~(?=\/|$)/, os.homedir())
 )
@@ -28,7 +25,7 @@ export const noteHref = (slug: string) =>
   slug === INDEX ? '/braindump/' : `/braindump/${slug}/`
 
 // denote names files `<identifier>--<title>__<tags>.<ext>`, and can turn any
-// file into a note. Those are published as is, when a note links to them.
+// file into a note.
 const DENOTE = /^(\d{8}T\d{6})(?:--([^_.]+))?/
 const FILE_TYPES: Record<string, string> = {
   '.pdf': 'application/pdf',
@@ -222,7 +219,6 @@ export function braindumpLoader(): Loader {
       await sync()
 
       // ~/org is outside the project, so Vite does not watch it by default.
-      // Reloads run one after another, so the last one always wins.
       watcher?.add(braindumpDir)
       let queue = Promise.resolve()
       watcher?.on('all', (_event, changed) => {
@@ -233,9 +229,6 @@ export function braindumpLoader(): Loader {
   }
 }
 
-// The first top-level paragraph with text, cut at a word boundary to fit a
-// search snippet. Paragraphs inside lists or tables are fragments, and so are
-// lead-ins to them ("Examples:").
 function summarize(tree: AstRoot, max = 160): string | undefined {
   let text = ''
   visit(tree, 'element', (node, _index, parent) => {
@@ -278,8 +271,6 @@ function resolveLink(
   return target
 }
 
-// Links that can't be followed on the web (private notes, local files) only
-// keep their description.
 function rewriteLinks(
   tree: AstRoot,
   resolve: (href: string) => Target | undefined
@@ -300,7 +291,7 @@ function rewriteLinks(
 }
 
 // org-attach stores attachments under `data/<2 chars of ID>/<rest of ID>/` of
-// the closest heading with an ID, falling back to any ID in the note.
+// the closest heading with an ID.
 function resolveAttachments() {
   return function (tree: OrgData, file: VFile) {
     const dir = path.dirname(file.path)

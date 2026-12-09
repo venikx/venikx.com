@@ -9,7 +9,6 @@ export interface ExperimentMeta {
   fullscreen?: boolean
 }
 
-// NOTE(venikx): Every experiment must `export const meta: ExperimentMeta`
 const modules = import.meta.glob<{
   meta?: ExperimentMeta
   default: AstroComponentFactory
