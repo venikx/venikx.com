@@ -37,6 +37,12 @@
         # injects the real one.
         checks.default = site.overrideAttrs {
           BRAINDUMP_DIR = ./test/braindump;
+          doCheck = true;
+          checkPhase = ''
+            runHook preCheck
+            npm test
+            runHook postCheck
+          '';
           doInstallCheck = true;
           installCheckPhase = ''
             pages=$out/braindump

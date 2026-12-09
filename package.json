@@ -16,7 +16,8 @@
   "scripts": {
     "prepare": "husky",
     "start": "astro dev",
-    "build": "astro check && astro build && svgo --recursive --quiet --folder dist",
+    "build": "astro build && svgo --recursive --quiet --folder dist",
+    "test": "astro check",
     "preview": "astro preview",
     "fonts": "node scripts/subset-iosevka.ts"
   },
