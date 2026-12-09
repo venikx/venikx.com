@@ -1,0 +1,31 @@
+---
+import Layout from '@layouts/Layout.astro'
+
+const contact = 'happy.flower4127@venikx.com'
+---
+
+<Layout title="Privacy Notice" description="What this site collects, and why.">
+  <h1 class="text-4xl max-w-prose mb-8">Privacy Notice</h1>
+  <div class="prose prose-hackerman">
+    <p>
+      venikx.com is my personal site. It uses no cookies and saves nothing in
+      your browser.
+    </p>
+    <p>When you visit, these see your IP address:</p>
+    <ul>
+      <li>a visitor counter in the EU, so I know which pages people read</li>
+      <li>
+        the server, which keeps a log for about 3 months to keep the site safe
+      </li>
+      <li>the network that delivers the site and blocks attacks</li>
+    </ul>
+    <p>
+      I use this only to run the site, which the GDPR allows as a legitimate
+      interest.
+    </p>
+    <p>
+      Want to know what I have about you, or have it deleted? Email
+      <a href={`mailto:${contact}`}>{contact}</a>.
+    </p>
+  </div>
+</Layout>
