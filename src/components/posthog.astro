@@ -1,8 +1,13 @@
 <script>
-  import posthog from 'posthog-js'
+  // posthog-js is ~130 KB gzipped; load it in its own chunk after the page has loaded
+  async function initPostHog() {
+    const { default: posthog } = await import('posthog-js')
+    posthog.init('phc_4zJZavZLGRb1ty9VBGNvSErfW549KsHY5aGkkb5Zs8k', {
+      api_host: 'https://eu.i.posthog.com',
+      cookieless_mode: 'always',
+    })
+  }
 
-  posthog.init('phc_4zJZavZLGRb1ty9VBGNvSErfW549KsHY5aGkkb5Zs8k', {
-    api_host: 'https://eu.i.posthog.com',
-    cookieless_mode: 'always',
-  })
+  if (document.readyState === 'complete') initPostHog()
+  else addEventListener('load', initPostHog, { once: true })
 </script>
