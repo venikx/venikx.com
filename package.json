@@ -47,7 +47,7 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "three": "^0.187.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "unified": "^11.0.5",
     "uniorg-extract-keywords": "^1.1.0",
     "uniorg-parse": "^3.2.2",
